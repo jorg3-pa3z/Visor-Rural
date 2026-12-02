@@ -294,6 +294,11 @@ function buscarPadron(numero_padron, codigo_depto) {
   // Uso
   obtenerCoordenadas(numero_padron, codigo_depto).then((rings) => {
     if (rings) {
+      // Estado de carga
+      const ctrlBuscar = document.getElementById("btnBuscar");
+      ctrlBuscar.disabled = true;
+      mostrarSpinnerBuscar();
+
       try {
         const rings_len = rings.length;
 
@@ -351,6 +356,10 @@ function continuarFlujo(numero_padron, codigo_depto) {
         pdfURL = url;
         actualizarCardConDistancias();
         agregarAlHistorial(numero_padron, codigo_depto);
+
+        const ctrlBuscar = document.getElementById("btnBuscar");
+        ocultarSpinnerBuscar();
+        ctrlBuscar.disabled = false;
       });
     }, 3000);
   });
@@ -739,3 +748,17 @@ window.addEventListener("resize", () => {
     if (chevron) chevron.style.transform = "rotate(0deg)";
   }
 });
+
+function mostrarSpinnerBuscar() {
+  const spinner = document.getElementById("btnBuscarSpinner");
+  const texto = document.getElementById("btnBuscarTexto");
+  if (spinner) spinner.classList.remove("hidden");
+  if (texto) texto.textContent = "Buscando..."; // opcional
+}
+
+function ocultarSpinnerBuscar() {
+  const spinner = document.getElementById("btnBuscarSpinner");
+  const texto = document.getElementById("btnBuscarTexto");
+  if (spinner) spinner.classList.add("hidden");
+  if (texto) texto.textContent = "Buscar";
+}
