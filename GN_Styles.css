@@ -1,5 +1,9 @@
 body { font-family: 'Inter', sans-serif; }
-#map { height: calc(100vh - 5rem); width: 100%; }
+#map { 
+    /*height: calc(100vh - 5rem);*/
+    height: 100%;
+    width: 100%; 
+}
 .custom-modal { animation: fadeIn 0.2s ease-out; }
 .alert_svg { 
     filter: brightness(0) saturate(100%) invert(88%) sepia(83%) saturate(1352%) hue-rotate(359deg) brightness(104%) contrast(104%); 
