@@ -86,11 +86,24 @@
                 </div>
 
                 <!-- Botón Buscar -->
+                
                 <button id="btnBuscar"
                         onclick="buscarPadron(document.getElementById('padronInput').value, document.getElementById('departamentos').value)"
                         disabled
-                        class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-600 disabled:cursor-not-allowed disabled:hover:bg-slate-600 text-white text-sm font-semibold px-4 py-1.5 rounded transition shadow">
-                    Buscar
+                        class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-600 disabled:cursor-not-allowed disabled:hover:bg-slate-600 text-white text-sm font-semibold px-4 py-1.5 rounded transition shadow flex items-center justify-center gap-2 whitespace-nowrap">
+
+                    <!-- Spinner (oculto por defecto) -->
+                    <svg id="btnBuscarSpinner"
+                        class="hidden w-4 h-4 animate-spin text-white flex-shrink-0"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10"
+                                stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+
+                    <!-- Texto -->
+                    <span id="btnBuscarTexto">Buscar</span>
                 </button>
             </div>
         </div>
