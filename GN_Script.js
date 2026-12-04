@@ -245,7 +245,7 @@ async function obtenerArea2(numero_padron, codigo_depto) {
     const data = await response.json();
     if (!data.features || data.features.length === 0) return null;
 
-    return data.features[0].map((f) => f.attributes);
+    return data.features[0].attributes;
   } catch (error) {
     console.error("Error al obtener el área (Catastro):", error);
     return null;
