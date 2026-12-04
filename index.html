@@ -16,7 +16,7 @@
     
 </head>
 
-<body class="bg-slate-900 flex flex-col h-screen overflow-hidden text-slate-100">
+<body class="bg-slate-900 w-full min-h-screen flex flex-col h-screen overflow-hidden text-slate-100">
 
     <header class="bg-slate-900/90 border-b border-slate-800 text-white shadow-md z-10 p-3 sm:p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4 backdrop-blur">
 
@@ -30,7 +30,7 @@
         </div>
 
         <!-- Controles -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto flex-wrap">
 
             <!-- Botón Mi Ubicación (izquierda) -->
             <button onclick="obtenerUbicacionActual()"
@@ -115,7 +115,16 @@
 
     <main class="flex-1 relative">
         <div id="map"></div>
-        
+
+        <!-- Draw Polygon controls -->
+
+        <div class="controls" style="display: none;">
+        <button id="btn-start">Start Drawing Polygon</button>
+        <button id="btn-close">Close Polygon</button>
+        <button id="btn-clear">Clear Map</button>
+        <div id="result">Click "Start Drawing" to begin.</div>
+        </div>
+
         <!-- Info popup card overlay with dual distances -->
         <div id="infoCard" style="bottom:16%;" class="absolute right-6 bg-slate-900/95 backdrop-blur-md shadow-2xl rounded-xl p-4 z-[400] max-w-sm hidden border border-slate-700 text-slate-200">
             <div class="flex justify-between items-start mb-2">
