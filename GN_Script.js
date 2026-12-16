@@ -358,11 +358,34 @@ function buscarPadron(numero_padron, codigo_depto) {
             obtenerArea2(numero_padron, numero_Depto).then(
               (attributesArray) => {
                 currentAttributesCatastro = attributesArray;
+
+                actualizarCardConDistancias();
+                agregarAlHistorial(numero_padron, codigo_depto);
+
+                const ctrlBuscar = document.getElementById("btnBuscar");
+                ocultarSpinnerBuscar();
+                ctrlBuscar.disabled = false;
+
+                //const ctrlPDF = document.getElementById("btnGenerandoPDF");
+                //ctrlPDF.disabled = true;
+                mostrarSpinnerPDF();
+
                 console.log("Attributes Catastro:", attributesArray);
                 continuarFlujo(numero_padron, codigo_depto);
               },
             );
           } else {
+            actualizarCardConDistancias();
+            agregarAlHistorial(numero_padron, codigo_depto);
+
+            const ctrlBuscar = document.getElementById("btnBuscar");
+            ocultarSpinnerBuscar();
+            ctrlBuscar.disabled = false;
+
+            //const ctrlPDF = document.getElementById("btnGenerandoPDF");
+            //ctrlPDF.disabled = true;
+            mostrarSpinnerPDF();
+
             // CONEAT devolvió datos → flujo normal
             continuarFlujo(numero_padron, codigo_depto);
           }
@@ -380,12 +403,13 @@ function continuarFlujo(numero_padron, codigo_depto) {
     setTimeout(function () {
       obtenerURLConeat(jobId).then((url) => {
         pdfURL = url;
-        actualizarCardConDistancias();
-        agregarAlHistorial(numero_padron, codigo_depto);
+        if (pdfURL) {
+          const PDFButton = document.getElementById("btnPDF");
+          PDFButton.href = pdfURL;
+          PDFButton.classList.remove("hidden");
+        }
 
-        const ctrlBuscar = document.getElementById("btnBuscar");
-        ocultarSpinnerBuscar();
-        ctrlBuscar.disabled = false;
+        ocultarSpinnerPDF();
       });
     }, 3000);
   });
@@ -624,15 +648,28 @@ function actualizarCardConDistancias() {
                     <p><strong>Índice de Productividad:</strong> ${currentAttributes ? currentAttributes.IND_CONEAT : currentAttributesCatastro.VALIP}</p>
                     <p><strong>Índice de Valor Real:</strong> ${currentAttributes ? currentAttributes.IND_VR : currentAttributesCatastro.VALIVR}</p>
                     <p style="display:${currentAttributesCatastro ? "flex" : "none"};"><img src="exclamation-triangle.svg" class="alert_svg">&nbsp;<strong>Datos obtenidos de Catastro.</strong></p>
-                    <a href="${pdfURL}" target="_blank" rel="noopener noreferrer" style="width:170px;display:${pdfURL ? "flex" : "none"};"
-                        class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center gap-1.5 no-underline">
+                    
+                    <button id="btnGenerandoPDF" disabled style="width:160px;"
+                            class="hover:bg-emerald-500 disabled:bg-slate-600 disabled:cursor-not-allowed disabled:hover:bg-slate-600 text-white text-xs font-semibold px-4 py-1.5 rounded transition shadow flex items-center justify-center gap-2 whitespace-nowrap">
+                        <svg id="btnPDFSpinner"
+                            class="w-4 h-4 animate-spin text-white flex-shrink-0"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10"
+                                    stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                        <span id="btnPDFTexto">Generando PDF...</span>
+                    </button>
+                    <a id="btnPDF" target="_blank" rel="noopener noreferrer" style="width:170px;"
+                        class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center gap-1.5 no-underline hidden">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
                         </svg>
                         Ver Croquis CONEAT
                     </a>
-                    <p>
+                    <p style="display:none;">
                       <button type="button" style="width:145px;display:${(!pdfURL && !currentAttributes) || pdfURL ? "none" : "flex"};"
                               onclick="continuarFlujo(${numero_padron}, '${codigo_depto}')"
                               class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shadow">
@@ -787,4 +824,18 @@ function ocultarSpinnerBuscar() {
   const texto = document.getElementById("btnBuscarTexto");
   if (spinner) spinner.classList.add("hidden");
   if (texto) texto.textContent = "Buscar";
+}
+
+function mostrarSpinnerPDF() {
+  const spinner = document.getElementById("btnGenerandoPDF");
+  //const texto = document.getElementById("btnPDFTexto");
+  if (spinner) spinner.classList.remove("hidden");
+  //if (texto) texto.textContent = "Generando PDF..."; // opcional
+}
+
+function ocultarSpinnerPDF() {
+  const spinner = document.getElementById("btnGenerandoPDF");
+  //const texto = document.getElementById("btnPDFTexto");
+  if (spinner) spinner.classList.add("hidden");
+  //if (texto) texto.textContent = "";
 }
