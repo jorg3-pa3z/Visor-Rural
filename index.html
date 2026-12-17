@@ -46,7 +46,20 @@
 
             <!-- Draw Polygon controls -->
             <div class="controls">
-                <button id="btn-start" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0">Dibujar área</button>
+                <button id="btn-start" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0">
+                <svg class="icon-draw" viewBox="0 0 24 24" width="14" height="14"
+                    fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <!-- Polígono de referencia -->
+                    <path d="M4 20 L4 9 L12 4 L20 9 L20 16" />
+                    <!-- Nodos/vértices -->
+                    <circle cx="4" cy="9" r="1.6" fill="currentColor" stroke="none"/>
+                    <circle cx="12" cy="4" r="1.6" fill="currentColor" stroke="none"/>
+                    <circle cx="20" cy="9" r="1.6" fill="currentColor" stroke="none"/>
+                    <!-- Lápiz dibujando el último tramo -->
+                    <path d="M20 16 L14.5 20.2 L11 21 L11.8 17.5 Z" fill="currentColor" stroke="none"/>
+                </svg>
+                    Dibujar área</button>
                 <button id="btn-close" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">Cerrar área</button>
                 <button id="btn-clear" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">Borrar</button>
             </div>
