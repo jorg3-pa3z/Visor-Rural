@@ -44,6 +44,13 @@
                 Mi Ubicación
             </button>
 
+            <!-- Draw Polygon controls -->
+            <div class="controls">
+                <button id="btn-start" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0">Dibujar área</button>
+                <button id="btn-close" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">Cerrar área</button>
+                <button id="btn-clear" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">Borrar</button>
+            </div>
+
             <!-- Formulario DEPTO + PADRÓN + Buscar -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-800 p-2 rounded-lg border border-slate-700 shadow-inner w-full sm:w-auto">
 
@@ -115,15 +122,6 @@
 
     <main class="flex-1 relative">
         <div id="map"></div>
-
-        <!-- Draw Polygon controls -->
-
-        <div class="controls" style="display: none;">
-        <button id="btn-start">Start Drawing Polygon</button>
-        <button id="btn-close">Close Polygon</button>
-        <button id="btn-clear">Clear Map</button>
-        <div id="result">Click "Start Drawing" to begin.</div>
-        </div>
 
         <!-- Info popup card overlay with dual distances -->
         <div id="infoCard" style="bottom:16%;" class="absolute right-6 bg-slate-900/95 backdrop-blur-md shadow-2xl rounded-xl p-4 z-[400] max-w-sm hidden border border-slate-700 text-slate-200">
