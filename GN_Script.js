@@ -48,6 +48,8 @@ function limpiarHistorial() {
 
   const card = document.getElementById("infoCard");
   card.classList.add("hidden");
+
+  document.getElementById("btn-start").classList.add("hidden");
 }
 
 /**
@@ -394,6 +396,8 @@ function buscarPadron(numero_padron, codigo_depto) {
         console.error("Error al buscar padrón:", error);
         showAlert("Ocurrió un error al procesar la geometría del padrón.");
       }
+
+      document.getElementById("btn-start").classList.remove("hidden");
     }
   });
 }
@@ -864,14 +868,14 @@ let liveTooltip = L.tooltip({
 const btnStart = document.getElementById("btn-start");
 const btnClose = document.getElementById("btn-close");
 const btnClear = document.getElementById("btn-clear");
-const resultDiv = document.getElementById("result");
+//const resultDiv = document.getElementById("result");
 
 // 2. Start Drawing
 btnStart.addEventListener("click", () => {
   resetDrawing();
   isDrawing = true;
   map.getContainer().style.cursor = "crosshair";
-  resultDiv.innerHTML = "Click on the map to place points.";
+  //resultDiv.innerHTML = "Click on the map to place points.";
 });
 
 // 3. Close Polygon via Button
@@ -886,7 +890,7 @@ btnClose.addEventListener("click", () => {
 btnClear.addEventListener("click", () => {
   resetDrawing();
   btnClear.classList.add("hidden");
-  resultDiv.innerHTML = "Map cleared.";
+  //resultDiv.innerHTML = "Map cleared.";
 });
 
 // 5. Handle Map Click (Add Vertex)
@@ -894,7 +898,6 @@ map.on("click", (e) => {
   if (!isDrawing) return;
 
   btnStart.disabled = true;
-  btnClose.classList.remove("hidden");
 
   const latlng = e.latlng;
   points.push(latlng);
@@ -911,7 +914,7 @@ map.on("click", (e) => {
 
   // Clicking the first point closes the polygon
   if (isFirstPoint) {
-    marker.bindTooltip("Click here to close polygon", { direction: "top" });
+    marker.bindTooltip("Click aquí para cerrar el área.", { direction: "top" });
     marker.on("click", (ev) => {
       L.DomEvent.stopPropagation(ev); // Prevent adding another point
       if (points.length >= 3) finishPolygon();
@@ -943,7 +946,7 @@ map.on("click", (e) => {
 
   // Show "Close Polygon" button once we have at least 3 points
   if (points.length >= 3) {
-    btnClose.style.display = "block";
+    btnClose.classList.remove("hidden");
   }
 });
 
@@ -980,7 +983,7 @@ function finishPolygon() {
   isDrawing = false;
   map.getContainer().style.cursor = "";
   btnStart.disabled = false;
-  btnClose.style.display = "none";
+  btnClose.classList.add("hidden");
 
   // Remove temporary line and floating mouse tooltip
   if (tempLine) map.removeLayer(tempLine);
@@ -1020,13 +1023,13 @@ function finishPolygon() {
   const areaHectares = areaSqMeters / 10000;
 
   const summaryHTML = `
-      <strong>Polygon Closed!</strong><br>
-      Area: <b>${areaSqMeters.toLocaleString(undefined, { maximumFractionDigits: 2 })} m²</b><br>
-      Hectares: <b>${areaHectares.toLocaleString(undefined, { maximumFractionDigits: 4 })} ha</b>
+      Área: <b>${areaSqMeters.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²</b><br>
+      Hectáreas: <b>${areaHectares.toLocaleString(undefined, { maximumFractionDigits: 2 })} ha</b>
     `;
 
-  resultDiv.innerHTML = summaryHTML;
-  finalPolygon.bindPopup(summaryHTML).openPopup();
+  //resultDiv.innerHTML = summaryHTML;
+  //finalPolygon.bindPopup(summaryHTML).openPopup();
+  finalPolygon.bindTooltip(summaryHTML);
 }
 
 // 8. Reset Helper
@@ -1034,7 +1037,7 @@ function resetDrawing() {
   isDrawing = false;
   map.getContainer().style.cursor = "";
   btnStart.disabled = false;
-  btnClose.style.display = "none";
+  btnClose.classList.add("hidden");
 
   points = [];
   markers.forEach((m) => map.removeLayer(m));

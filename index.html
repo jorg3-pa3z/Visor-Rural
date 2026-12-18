@@ -9,6 +9,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Turf.js (v7 latest) -->
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
     <!-- Inter Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -46,7 +48,7 @@
 
             <!-- Draw Polygon controls -->
             <div class="controls">
-                <button id="btn-start" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0">
+                <button id="btn-start" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">
                 <svg class="icon-draw" viewBox="0 0 24 24" width="14" height="14"
                     fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -60,8 +62,32 @@
                     <path d="M20 16 L14.5 20.2 L11 21 L11.8 17.5 Z" fill="currentColor" stroke="none"/>
                 </svg>
                     Dibujar área</button>
-                <button id="btn-close" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">Cerrar área</button>
-                <button id="btn-clear" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">Borrar</button>
+                <button id="btn-close" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">
+                    <svg class="icon-close-poly" viewBox="0 0 24 24" width="14" height="14"
+                        fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <!-- Polígono abierto (falta el tramo de cierre) -->
+                        <path d="M5 19 L5 8 L12 4 L19 8 L19 15" />
+                        <!-- Tramo de cierre en discontinuo -->
+                        <path d="M19 15 L5 19" stroke-dasharray="2.5 2.5" />
+                        <!-- Vértices -->
+                        <circle cx="5" cy="8" r="1.5" fill="currentColor" stroke="none"/>
+                        <circle cx="12" cy="4" r="1.5" fill="currentColor" stroke="none"/>
+                        <circle cx="19" cy="8" r="1.5" fill="currentColor" stroke="none"/>
+                        <!-- Nodo final destacado -->
+                        <circle cx="19" cy="15" r="2.2" fill="currentColor" stroke="none"/>
+                    </svg>
+                    Cerrar área</button>
+                <button id="btn-clear" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5 flex-shrink-0 hidden">
+                    <svg class="icon-clear-poly" viewBox="0 0 24 24" width="14" height="14"
+                        fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <!-- Polígono -->
+                        <path d="M4 19 L4 8 L11 4 L18 8 L18 13" />
+                        <!-- X de borrado -->
+                        <path d="M15 16 L21 22 M21 16 L15 22" />
+                    </svg>
+                    Borrar</button>
             </div>
 
             <!-- Formulario DEPTO + PADRÓN + Buscar -->
