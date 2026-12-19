@@ -392,6 +392,31 @@ function buscarPadron(numero_padron, codigo_depto) {
             continuarFlujo(numero_padron, codigo_depto);
           }
         });
+
+        obtenerSuelos(rings).then((anillos_suelos) => {
+          const suelos = anillos_suelos;
+
+          try {
+            const suelos_len = suelos.length;
+
+            for (var i = 0; i < suelos_len; i++) {
+              currentPolygonLatLngs = suelos[i].map((coord) => {
+                const converted = utmToLatLon(coord[0], coord[1], 21, true);
+                return [converted[0], converted[1]];
+              });
+
+              currentPolygonLayer = L.polygon(currentPolygonLatLngs, {
+                color: "#00F", // borde
+                fillColor: "#00F", // relleno
+                fillOpacity: 0.1,
+                weight: 2,
+                dashArray: "4, 4", // borde discontinuo
+              }).addTo(map);
+            }
+          } catch (errorSuelos) {
+            console.log("Error al obtener suelos: ", errorSuelos);
+          }
+        });
       } catch (error) {
         console.error("Error al buscar padrón:", error);
         showAlert("Ocurrió un error al procesar la geometría del padrón.");
@@ -1049,4 +1074,117 @@ function resetDrawing() {
   if (finalPolygon) map.removeLayer(finalPolygon);
   finalPolygon = null;
   map.removeLayer(liveTooltip);
+}
+
+// 9. Cancel drawing with Escape
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" && e.key !== "Esc") return;
+  if (!isDrawing) return; // solo actúa si hay un dibujo en curso
+
+  e.preventDefault();
+  e.stopPropagation();
+  cancelDrawing();
+
+  // Si el foco quedó en el panel de historial, quitarlo
+  const historial = document.getElementById("historialPadrones");
+  if (historial && historial.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+});
+
+function cancelDrawing() {
+  // Detener estado de dibujo
+  isDrawing = false;
+  map.getContainer().style.cursor = "";
+
+  // Restaurar botones al estado inicial
+  btnStart.disabled = false;
+  btnStart.classList.remove("hidden");
+  btnClose.classList.add("hidden");
+  btnClear.classList.add("hidden");
+
+  // Limpiar vértices (marcadores)
+  markers.forEach((m) => map.removeLayer(m));
+  markers = [];
+
+  // Limpiar segmentos permanentes ya colocados durante el dibujo en curso
+  fixedLines.forEach((l) => map.removeLayer(l));
+  fixedLines = [];
+
+  // Limpiar línea temporal y tooltip flotante
+  if (tempLine) {
+    map.removeLayer(tempLine);
+    tempLine = null;
+  }
+  map.removeLayer(liveTooltip);
+
+  // Limpiar polígono final si por alguna razón existía uno en curso
+  if (finalPolygon) {
+    map.removeLayer(finalPolygon);
+    finalPolygon = null;
+  }
+
+  // Vaciar puntos
+  points = [];
+}
+
+/**
+ * Consulta la capa CONEAT (ID 1) por intersección con los anillos de un padrón.
+ *
+ * @param {Array} anillos - Array de anillos. Cada anillo es un array de [x, y] en SR 32721 (UTM 21S).
+ *                          Ejemplo: [[[x1,y1],[x2,y2],...]]  (polígono con un anillo)
+ *                          o [[[x1,y1],...], [[x1,y1],...]] (polígono con huecos).
+ * @returns {Promise<Object>} Respuesta JSON del servicio.
+ */
+async function obtenerSuelos(anillos) {
+  let anillos_suelos = null;
+  const url =
+    "https://dgrn.mgap.gub.uy/arcgis/rest/services/CONEAT/SuelosConeat/MapServer/1/query";
+
+  // Geometría en formato Esri JSON (polígono con anillos)
+  const geometry = {
+    rings: anillos,
+    spatialReference: { wkid: 32721 },
+  };
+
+  // Parámetros del query
+  const params = new URLSearchParams({
+    f: "json",
+    where: "1=1", // sin filtro por atributo
+    geometry: JSON.stringify(geometry),
+    geometryType: "esriGeometryPolygon",
+    spatialRel: "esriSpatialRelIntersects", // polígonos CONEAT que intersectan el padrón
+    inSR: "32721",
+    outSR: "32721",
+    outFields: "OBJECTID,SC", // campos disponibles
+    returnGeometry: "true",
+    returnTrueCurves: "false",
+    maxAllowableOffset: "0",
+  });
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+    },
+    body: params.toString(),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error HTTP ${response.status} al consultar CONEAT`);
+  }
+
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(
+      `Error del servicio: ${data.error.message} (code ${data.error.code})`,
+    );
+  } else if (!data.features || data.features.length === 0) {
+    console.log("Polígonos de suelos no encontrados.");
+  } else {
+    anillos_suelos = data.features[0].geometry.rings;
+  }
+
+  return anillos_suelos;
 }

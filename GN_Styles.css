@@ -35,20 +35,8 @@ body { font-family: 'Inter', sans-serif; }
     font-weight: normal;
 }
 
-/* Contenedor de controles compacto, en línea, dentro de */
-.controls {
-  position: static;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
-  margin: 6px auto;               /* auto izq/der = centrado horizontal en el header */
-  width: fit-content;             /* mide solo lo que ocupa el contenido */
-  max-width: 100%;
-}
 
+/* Contenedor de controles compacto, en línea, dentro de */
 .controls button:disabled {
   background: #b9c7ad;            /* verde apagado */
   color: #f2f5ef;
