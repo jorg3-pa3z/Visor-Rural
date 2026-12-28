@@ -150,7 +150,8 @@ async function obtenerCoordenadas(numero_padron, codigo_depto) {
 
     // Extraer el array de coordenadas del atributo rings
     // rings es un array de anillos (polígonos con posibles huecos), cada anillo es un array de pares [x, y]
-    const rings = data.features[0].geometry.rings;
+    //const rings = data.features[0].geometry.rings;
+    const rings = data;
 
     console.log("Array de coordenadas (rings):", rings);
     console.log("Cantidad de anillos: ", rings.length);
@@ -321,17 +322,21 @@ function buscarPadron(numero_padron, codigo_depto) {
   currentAttributesCatastro = null;
   // Uso
   obtenerCoordenadas(numero_padron, codigo_depto).then((rings) => {
+    let padronPoligono = null;
+    let suelosPoligono = null;
+
     if (rings) {
+      const anillosPadron = rings.features[0].geometry.rings;
       // Estado de carga
       const ctrlBuscar = document.getElementById("btnBuscar");
       ctrlBuscar.disabled = true;
       mostrarSpinnerBuscar();
 
       try {
-        const rings_len = rings.length;
+        const rings_len = anillosPadron.length;
 
         for (var i = 0; i < rings_len; i++) {
-          currentPolygonLatLngs = rings[i].map((coord) => {
+          currentPolygonLatLngs = anillosPadron[i].map((coord) => {
             const converted = utmToLatLon(coord[0], coord[1], 21, true);
             return [converted[0], converted[1]];
           });
@@ -345,6 +350,7 @@ function buscarPadron(numero_padron, codigo_depto) {
         }
 
         map.fitBounds(currentPolygonLayer.getBounds(), { padding: [50, 50] });
+        padronPoligono = currentPolygonLayer.toGeoJSON();
 
         obtenerArea(numero_padron, codigo_depto).then((area) => {
           currentAttributes = area;
@@ -393,26 +399,53 @@ function buscarPadron(numero_padron, codigo_depto) {
           }
         });
 
-        obtenerSuelos(rings).then((anillos_suelos) => {
-          const suelos = anillos_suelos;
+        obtenerSuelos(anillosPadron).then((anillos_suelos) => {
+          const features_suelos = anillos_suelos;
 
           try {
-            const suelos_len = suelos.length;
+            const features_suelos_len = features_suelos.length;
 
-            for (var i = 0; i < suelos_len; i++) {
-              currentPolygonLatLngs = suelos[i].map((coord) => {
-                const converted = utmToLatLon(coord[0], coord[1], 21, true);
-                return [converted[0], converted[1]];
-              });
+            for (var i = 0; i < features_suelos_len; i++) {
+              const suelos = features_suelos[i].geometry.rings;
+              const suelos_len = suelos.length;
 
-              currentPolygonLayer = L.polygon(currentPolygonLatLngs, {
-                color: "#00F", // borde
-                fillColor: "#00F", // relleno
-                fillOpacity: 0.1,
-                weight: 2,
-                dashArray: "4, 4", // borde discontinuo
-              }).addTo(map);
+              for (var j = 0; j < suelos_len; j++) {
+                currentPolygonLatLngs = suelos[j].map((coord) => {
+                  const converted = utmToLatLon(coord[0], coord[1], 21, true);
+                  return [converted[0], converted[1]];
+                });
+
+                currentPolygonLayer = L.polygon(currentPolygonLatLngs, {
+                  color: "#00F", // borde
+                  fillColor: "#00F", // relleno
+                  fillOpacity: 0.1,
+                  weight: 2,
+                  dashArray: "4, 4", // borde discontinuo
+                }).addTo(map);
+              }
             }
+
+            suelosPoligono = currentPolygonLayer.toGeoJSON();
+
+            // 2. Definir dos polígonos (formato GeoJSON: [longitud, latitud])
+            const poly1 = turf.polygon([
+              padronPoligono.geometry.coordinates[0],
+            ]);
+
+            const poly2 = turf.polygon([
+              suelosPoligono.geometry.coordinates[0],
+            ]);
+
+            // 3. Calcular la intersección
+            const intersection = turf.intersect(
+              turf.featureCollection([poly1, poly2]),
+            );
+
+            L.geoJSON(intersection, {
+              style: { color: "white", weight: 3, fillOpacity: 0.5 },
+            }).addTo(map);
+
+            const nuevopoligono = intersection;
           } catch (errorSuelos) {
             console.log("Error al obtener suelos: ", errorSuelos);
           }
@@ -1183,8 +1216,113 @@ async function obtenerSuelos(anillos) {
   } else if (!data.features || data.features.length === 0) {
     console.log("Polígonos de suelos no encontrados.");
   } else {
-    anillos_suelos = data.features[0].geometry.rings;
+    anillos_suelos = data.features;
   }
 
   return anillos_suelos;
+}
+
+/**
+ * Computes the intersection of two convex polygons using Sutherland-Hodgman clipping.
+ * Each polygon is an array of [lng, lat] pairs.
+ *
+ * @param {Array<[number, number]>} subjectPolygon
+ * @param {Array<[number, number]>} clipPolygon
+ * @returns {Array<[number, number]>} Intersecting polygon ring (closed), or [] if disjoint
+ */
+function intersectConvexPolygons(subjectPolygon, clipPolygon) {
+  const stripClosingPoint = (ring) => {
+    if (!Array.isArray(ring) || ring.length === 0) return [];
+    const [firstLng, firstLat] = ring[0];
+    const [lastLng, lastLat] = ring[ring.length - 1];
+    return firstLng === lastLng && firstLat === lastLat
+      ? ring.slice(0, -1)
+      : ring.slice();
+  };
+
+  const ensureWinding = (ring, clockwise = false) => {
+    const pts = stripClosingPoint(ring);
+    if (pts.length < 3) return [];
+    let signedArea2 = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[(i + 1) % pts.length];
+      signedArea2 += x1 * y2 - x2 * y1;
+    }
+    const isClockwise = signedArea2 < 0;
+    return isClockwise === clockwise ? pts : pts.reverse();
+  };
+
+  // Sutherland-Hodgman expects counter-clockwise winding so interior is to the left of each edge
+  const clipRing = ensureWinding(clipPolygon, false);
+  let outputList = ensureWinding(subjectPolygon, false);
+
+  if (clipRing.length < 3 || outputList.length < 3) {
+    return [];
+  }
+
+  const isInside = (p, edgeStart, edgeEnd) => {
+    return (
+      (edgeEnd[0] - edgeStart[0]) * (p[1] - edgeStart[1]) -
+        (edgeEnd[1] - edgeStart[1]) * (p[0] - edgeStart[0]) >=
+      0
+    );
+  };
+
+  const computeIntersection = (s, e, edgeStart, edgeEnd) => {
+    const [x1, y1] = s;
+    const [x2, y2] = e;
+    const [x3, y3] = edgeStart;
+    const [x4, y4] = edgeEnd;
+
+    const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    if (Math.abs(denom) < 1e-15) {
+      return [x2, y2];
+    }
+
+    const cross1 = x1 * y2 - y1 * x2;
+    const cross2 = x3 * y4 - y3 * x4;
+
+    const px = (cross1 * (x3 - x4) - (x1 - x2) * cross2) / denom;
+    const py = (cross1 * (y3 - y4) - (y1 - y2) * cross2) / denom;
+    return [px, py];
+  };
+
+  for (let i = 0; i < clipRing.length; i++) {
+    const edgeStart = clipRing[i];
+    const edgeEnd = clipRing[(i + 1) % clipRing.length];
+    const inputList = outputList;
+    outputList = [];
+
+    if (inputList.length === 0) break;
+
+    let s = inputList[inputList.length - 1];
+    for (const e of inputList) {
+      if (isInside(e, edgeStart, edgeEnd)) {
+        if (!isInside(s, edgeStart, edgeEnd)) {
+          outputList.push(computeIntersection(s, e, edgeStart, edgeEnd));
+        }
+        outputList.push(e);
+      } else if (isInside(s, edgeStart, edgeEnd)) {
+        outputList.push(computeIntersection(s, e, edgeStart, edgeEnd));
+      }
+      s = e;
+    }
+  }
+
+  // Deduplicate near-identical consecutive points and close the polygon ring
+  const cleaned = [];
+  for (const pt of outputList) {
+    const prev = cleaned[cleaned.length - 1];
+    if (!prev || Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) > 1e-12) {
+      cleaned.push(pt);
+    }
+  }
+
+  if (cleaned.length < 3) {
+    return [];
+  }
+
+  cleaned.push([...cleaned[0]]);
+  return cleaned;
 }
