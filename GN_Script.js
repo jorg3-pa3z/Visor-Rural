@@ -925,11 +925,12 @@ let liveTooltip = L.tooltip({
 
 // UI Elements
 const btnStart = document.getElementById("btn-start");
+const btnUndo  = document.getElementById("btn-undo");
 const btnClose = document.getElementById("btn-close");
 const btnClear = document.getElementById("btn-clear");
 //const resultDiv = document.getElementById("result");
 
-// 2. Start Drawing
+// Start Drawing
 btnStart.addEventListener("click", () => {
   resetDrawing();
   isDrawing = true;
@@ -937,12 +938,17 @@ btnStart.addEventListener("click", () => {
   //resultDiv.innerHTML = "Click on the map to place points.";
 });
 
-// 3. Close Polygon via Button
+// Close Polygon via Button
 btnClose.addEventListener("click", () => {
   if (points.length >= 3) {
     btnClear.classList.remove("hidden");
     finishPolygon();
   }
+});
+
+// Undo Last Point
+btnUndo.addEventListener("click", () => {
+  undoLastPoint();
 });
 
 // 4. Clear Map
@@ -966,6 +972,7 @@ map.on("click", (e) => {
   // Create vertex marker
   const isFirstPoint = points.length === 0;
   points.push(latlng);
+  btnUndo.classList.remove("hidden");
 
   const icon = L.divIcon({
   className: isFirstPoint ? 'vertex-icon first-point' : 'vertex-icon',
@@ -1134,6 +1141,43 @@ function finishPolygon() {
   renderGeometry();
 }
 
+function undoLastPoint() {
+  if (points.length === 0) return;
+
+  points.pop();
+  const lastMarker = markers.pop();
+  map.removeLayer(lastMarker);
+
+  // If the polygon was already closed, reopen it in drawing mode
+  if (isClosed) {
+    isClosed = false;
+    isDrawing = true;
+    map.getContainer().style.cursor = "crosshair";
+    btnStart.disabled = true;
+    btnClear.classList.add("hidden");
+
+    if (finalPolygon) {
+      map.removeLayer(finalPolygon);
+      finalPolygon = null;
+    }
+  }
+
+  // Clean up preview line & tooltip if no points remain
+  if (points.length === 0) {
+    if (tempLine) {
+      map.removeLayer(tempLine);
+      tempLine = null;
+    }
+    map.removeLayer(liveTooltip);
+  }
+
+  // Toggle button visibility
+  btnUndo.classList.toggle("hidden", points.length === 0);
+  btnClose.classList.toggle("hidden", !(isDrawing && points.length >= 3));
+
+  renderGeometry();
+}
+
 // 8. Reset Helper
 function resetDrawing() {
   isClosed = false;
@@ -1141,6 +1185,7 @@ function resetDrawing() {
   map.getContainer().style.cursor = "";
   btnStart.disabled = false;
   btnClose.classList.add("hidden");
+  btnUndo.classList.add("hidden");
 
   points = [];
   markers.forEach((m) => map.removeLayer(m));
@@ -1181,6 +1226,7 @@ function cancelDrawing() {
   btnStart.classList.remove("hidden");
   btnClose.classList.add("hidden");
   btnClear.classList.add("hidden");
+  btnUndo.classList.add("hidden");
 
   // Limpiar vértices (marcadores)
   markers.forEach((m) => map.removeLayer(m));
