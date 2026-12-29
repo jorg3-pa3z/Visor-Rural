@@ -909,6 +909,7 @@ function ocultarSpinnerPDF() {
 }
 
 // State variables
+let isClosed = false;
 let isDrawing = false;
 let points = [];
 let markers = [];
@@ -958,17 +959,27 @@ map.on("click", (e) => {
   btnStart.disabled = true;
 
   const latlng = e.latlng;
-  points.push(latlng);
+ 
+
+  const index = points.length;
 
   // Create vertex marker
-  const isFirstPoint = points.length === 1;
-  const marker = L.circleMarker(latlng, {
-    radius: isFirstPoint ? 7 : 5,
-    color: isFirstPoint ? "#16a34a" : "#2563eb",
-    fillColor: "#fff",
-    fillOpacity: 1,
-    weight: 2,
-  }).addTo(map);
+  const isFirstPoint = points.length === 0;
+  points.push(latlng);
+
+  const icon = L.divIcon({
+  className: isFirstPoint ? 'vertex-icon first-point' : 'vertex-icon',
+  iconSize: isFirstPoint ? [15, 15] : [12, 12],
+  iconAnchor: isFirstPoint ? [7.5, 7.5] : [6, 6]
+});
+
+  const marker = L.marker(latlng, {
+      icon: icon,
+      draggable: true
+    }).addTo(map);
+
+  // Store current index on the marker so dragging updates the right vertex
+    marker._vertexIndex = index;
 
   // Clicking the first point closes the polygon
   if (isFirstPoint) {
@@ -978,6 +989,13 @@ map.on("click", (e) => {
       if (points.length >= 3) finishPolygon();
     });
   }
+
+  // Recalculate geometry in real time while dragging any marker
+    marker.on('drag', (ev) => {
+      const movedLatLng = ev.target.getLatLng();
+      points[marker._vertexIndex] = movedLatLng;
+      renderGeometry();
+    });
 
   markers.push(marker);
 
@@ -1007,6 +1025,69 @@ map.on("click", (e) => {
     btnClose.classList.remove("hidden");
   }
 });
+
+// 6. Render All Segments, Distances, and Polygon Area
+  function renderGeometry() {
+    // Clear existing segment lines & distance tooltips
+    fixedLines.forEach(line => map.removeLayer(line));
+    fixedLines = [];
+
+    // Draw open chain segments (0->1, 1->2, ...)
+    for (let i = 1; i < points.length; i++) {
+      createSegment(points[i - 1], points[i]);
+    }
+
+    // If polygon is closed, draw closing segment and update filled shape + area
+    if (isClosed && points.length >= 3) {
+      createSegment(points[points.length - 1], points[0]);
+
+      if (finalPolygon) {
+        finalPolygon.setLatLngs(points);
+      } else {
+        finalPolygon = L.polygon(points, {
+          color: '#16a34a',
+          fillColor: '#22c55e',
+          fillOpacity: 0.3
+        }).addTo(map);
+      }
+
+      calculateAndDisplayArea();
+    } else if (finalPolygon) {
+      map.removeLayer(finalPolygon);
+      finalPolygon = null;
+    }
+  }
+
+  function createSegment(p1, p2) {
+    const segment = L.polyline([p1, p2], { color: '#2563eb', weight: 3 }).addTo(map);
+    const distMeters = p1.distanceTo(p2);
+    segment.bindTooltip(`${distMeters.toFixed(2)} m`, {
+      permanent: true,
+      direction: 'center',
+      className: 'distance-tooltip'
+    }).openTooltip();
+    fixedLines.push(segment);
+  }
+
+function calculateAndDisplayArea() {
+  const coords = points.map((p) => [p.lng, p.lat]);
+  coords.push(coords[0]);
+  const turfPolygon = turf.polygon([coords]);
+
+  const areaSqMeters = turf.area(turfPolygon);
+  const areaHectares = areaSqMeters / 10000;
+
+  const summaryHTML = `
+    Área: <b>${areaSqMeters.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²</b><br>
+    Hectáreas: <b>${areaHectares.toLocaleString(undefined, { maximumFractionDigits: 2 })} ha</b>
+  `;
+
+  if (finalPolygon.getTooltip()) {
+    finalPolygon.setTooltipContent(summaryHTML);
+  } else {
+    finalPolygon.bindTooltip(summaryHTML);
+  }
+}
 
 // 6. Handle Mouse Move (Live Line & Distance Measurement)
 map.on("mousemove", (e) => {
@@ -1039,59 +1120,23 @@ map.on("mousemove", (e) => {
 // 7. Finish & Close Polygon
 function finishPolygon() {
   isDrawing = false;
+  isClosed = true;
   map.getContainer().style.cursor = "";
   btnStart.disabled = false;
   btnClose.classList.add("hidden");
 
-  // Remove temporary line and floating mouse tooltip
-  if (tempLine) map.removeLayer(tempLine);
+  if (tempLine) {
+    map.removeLayer(tempLine);
+    tempLine = null;
+  }
   map.removeLayer(liveTooltip);
 
-  // Add closing segment distance label (last point -> first point)
-  const firstPoint = points[0];
-  const lastPoint = points[points.length - 1];
-  const closingSegment = L.polyline([lastPoint, firstPoint], {
-    color: "#2563eb",
-    weight: 3,
-  }).addTo(map);
-  const closingDist = lastPoint.distanceTo(firstPoint);
-  closingSegment
-    .bindTooltip(`${closingDist.toFixed(2)} m`, {
-      permanent: true,
-      direction: "center",
-      className: "distance-tooltip",
-    })
-    .openTooltip();
-  fixedLines.push(closingSegment);
-
-  // Draw the final filled polygon
-  finalPolygon = L.polygon(points, {
-    color: "#16a34a",
-    fillColor: "#22c55e",
-    fillOpacity: 0.3,
-  }).addTo(map);
-
-  // Calculate Geodesic Area using Turf.js
-  // Turf expects [lng, lat] and a closed ring (first point repeated at the end)
-  const coords = points.map((p) => [p.lng, p.lat]);
-  coords.push(coords[0]);
-  const turfPolygon = turf.polygon([coords]);
-
-  const areaSqMeters = turf.area(turfPolygon);
-  const areaHectares = areaSqMeters / 10000;
-
-  const summaryHTML = `
-      Área: <b>${areaSqMeters.toLocaleString(undefined, { maximumFractionDigits: 1 })} m²</b><br>
-      Hectáreas: <b>${areaHectares.toLocaleString(undefined, { maximumFractionDigits: 2 })} ha</b>
-    `;
-
-  //resultDiv.innerHTML = summaryHTML;
-  //finalPolygon.bindPopup(summaryHTML).openPopup();
-  finalPolygon.bindTooltip(summaryHTML);
+  renderGeometry();
 }
 
 // 8. Reset Helper
 function resetDrawing() {
+  isClosed = false;
   isDrawing = false;
   map.getContainer().style.cursor = "";
   btnStart.disabled = false;
@@ -1128,6 +1173,7 @@ document.addEventListener("keydown", (e) => {
 function cancelDrawing() {
   // Detener estado de dibujo
   isDrawing = false;
+  isClosed = false;
   map.getContainer().style.cursor = "";
 
   // Restaurar botones al estado inicial
