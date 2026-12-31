@@ -1,6 +1,422 @@
 const padronInput = document.getElementById("padronInput");
 const departamentoSelect = document.getElementById("departamentos");
 const btnBuscar = document.getElementById("btnBuscar");
+// prettier-ignore
+const coneatColors = {
+  // 0x series
+  "03.10": "#7bfe00",
+  "03.11": "#ff638b",
+  "03.2": "#847fba",
+  "03.3": "#ffbee8",
+  "03.40": "#87cffe",
+  "03.41": "#c09671",
+  "03.51": "#b3a69d",
+  "03.52": "#a3adff",
+  "03.6": "#49d685",
+
+  // 07 series
+  "07.1": "#5a7383",
+  "07.2": "#d22b7a",
+
+  // 09 series
+  "09.1": "#ff6900",
+  "09.2": "#edfea5",
+  "09.3": "#9c9c9c",
+  "09.4": "#746fc0",
+  "09.5": "#c09b43",
+
+  // 1.x series
+  "1.10a": "#edfea5",
+  "1.10b": "#746fc0",
+  "1.11a": "#c09671",
+  "1.11b": "#aaff00",
+  "1.12": "#feb676",
+  "1.20": "#9ebcc4",
+  "1.21": "#fea869",
+  "1.22": "#847fba",
+  "1.23": "#fe96fe",
+  "1.24": "#49f285",
+  "1.25": "#c4668f",
+
+  // 10.x series
+  "10.1": "#c4668f",
+  "10.10": "#9fd8b3",
+  "10.11": "#b37b69",
+  "10.12": "#dc686d",
+  "10.13": "#9c9c9c",
+  "10.14": "#c0cc43",
+  "10.15": "#5c8914",
+  "10.16": "#dc686d",
+  "10.2": "#17bcc4",
+  "10.3": "#87cffe",
+  "10.4": "#febdfe",
+  "10.5": "#49d485",
+  "10.6a": "#7fa6d5",
+  "10.6b": "#87cffe",
+  "10.7": "#f3898b",
+  "10.8a": "#c4b676",
+  "10.8b": "#b37b9d",
+  "10.9": "#d258dc",
+
+  // 11.x series
+  "11.1": "#dc686d",
+  "11.10": "#00e04d",
+  "11.2": "#17bc54",
+  "11.3": "#fea869",
+  "11.4": "#845c59",
+  "11.5": "#fedbfe",
+  "11.6": "#28803c",
+  "11.7": "#b3b07b",
+  "11.8": "#f3898b",
+  "11.9": "#d258dc",
+
+  // 12.x series
+  "12.10": "#28803c",
+  "12.11": "#dc686d",
+  "12.12": "#17bcc4",
+  "12.13": "#ad8236",
+  "12.20": "#4e4e4e",
+  "12.21": "#4da6d5",
+  "12.22": "#00a7c7",
+
+  // 13.x series
+  "13.1": "#0069b0",
+  "13.2": "#5a7383",
+  "13.31": "#b3b07b",
+  "13.32": "#f3898b",
+  "13.4": "#b6a6d5",
+  "13.5": "#00a7c7",
+
+  // 2.x series
+  "2.10": "#847fba",
+  "2.11a": "#feb676",
+  "2.11b": "#9fd8b3",
+  "2.12": "#b3b07b",
+  "2.13": "#7bfecd",
+  "2.14": "#5a7383",
+  "2.20": "#fea869",
+  "2.21": "#fedbfe",
+  "2.22": "#b3c47b",
+
+  // 3.x series
+  "3.10": "#00a7c7",
+  "3.11": "#c0c471",
+  "3.12": "#feb676",
+  "3.13": "#9fd8b3",
+  "3.14": "#b3429d",
+  "3.15": "#00a7c7",
+  "3.2": "#9fff8c",
+  "3.30": "#c0b571",
+  "3.31": "#00ffb3",
+  "3.40": "#746fc0",
+  "3.41": "#b37b4a",
+  "3.50": "#7bfecd",
+  "3.51": "#ff69d9",
+  "3.52": "#d258dc",
+  "3.53": "#b6a696",
+  "3.54": "#b3c47b",
+
+  // 4.x series
+  "4.1": "#00e04d",
+  "4.2": "#9c9c9c",
+
+  // 5.x series
+  "5.01a": "#86a9ce",
+  "5.01b": "#00e04d",
+  "5.01c": "#edfea5",
+  "5.02a": "#746fc0",
+  "5.02b": "#c0c443",
+  "5.3": "#c09b43",
+  "5.4": "#28803c",
+  "5.5": "#85686d",
+
+  // 6.x series
+  "6.1/1": "#9c9c9c",
+  "6.1/2": "#a900e6",
+  "6.1/3": "#c09b43",
+  "6.10a": "#c09b43",
+  "6.10b": "#7f803c",
+  "6.11": "#87cffe",
+  "6.12": "#c07845",
+  "6.13": "#00a7c7",
+  "6.14": "#b37b9d",
+  "6.15": "#86a9ce",
+  "6.16": "#00e04d",
+  "6.17": "#edfea5",
+  "6.2": "#dc686d",
+  "6.3": "#17bcc4",
+  "6.4": "#967336",
+  "6.5": "#847fba",
+  "6.6": "#fedbfe",
+  "6.7": "#49ba85",
+  "6.8": "#7bfe85",
+  "6.9": "#f3898b",
+
+  // 7.x series
+  "7.1": "#fedbfe",
+  "7.2": "#28803c",
+  "7.31": "#17bcc4",
+  "7.32": "#847fba",
+  "7.33": "#49d48a",
+  "7.41": "#9c9c9c",
+  "7.42": "#74a6c0",
+
+  // 8.x series
+  "8.02a": "#fefffe",
+  "8.02b": "#b3b07b",
+  "8.1": "#b3b07b",
+  "8.10": "#000078",
+  "8.11": "#c09671",
+  "8.12": "#9fff7f",
+  "8.13": "#14a6ce",
+  "8.14": "#edfea5",
+  "8.15": "#9c9c9c",
+  "8.16": "#746fc0",
+  "8.3": "#1c7383",
+  "8.4": "#d258dc",
+  "8.5": "#ff52ff",
+  "8.6": "#87cffe",
+  "8.7": "#c09b43",
+  "8.8": "#b37b9d",
+  "8.9": "#00e04d",
+
+  // 9.x series
+  "9.1": "#7bfecd",
+  "9.2": "#f3898b",
+  "9.3": "#5a7383",
+  "9.41": "#bdb043",
+  "9.42": "#28803c",
+  "9.5": "#d258dc",
+  "9.6": "#b6a6d5",
+  "9.7": "#ff00c5",
+  "9.8": "#879cfe",
+  "9.9": "#c0be71",
+
+  // Special prefixes B/D/G/S
+  "B03.1": "#9fd8b3",
+  "D10.1": "#175478",
+  "D10.2": "#fe78b5",
+  "D10.3": "#847fba",
+  "G03.10": "#746fc0",
+  "G03.11": "#28963c",
+  "G03.21": "#28803c",
+  "G03.22": "#dc686d",
+  "G03.3": "#7bff00",
+  "G10.1": "#b6a6d5",
+  "G10.10": "#d258dc",
+  "G10.2": "#00a7c7",
+  "G10.3": "#87cffe",
+  "G10.4": "#c09671",
+  "G10.5": "#898944",
+  "G10.6a": "#7878fa",
+  "G10.6b": "#00e04d",
+  "G10.7": "#75a9ce",
+  "G10.8": "#edfea5",
+  "G10.9": "#9c9c9c",
+  "S09.10": "#edfea5",
+  "S09.11": "#bd879c",
+  "S09.20": "#c9473b",
+  "S09.21": "#17bcc4",
+  "S09.22": "#fecf69",
+  "S10.10": "#847fba",
+  "S10.11": "#49ba85",
+  "S10.12": "#7bfea8",
+  "S10.13": "#f342a1",
+  "S10.20": "#9c9c9c",
+  "S10.21": "#c09b43",
+};
+
+// prettier-ignore
+const CONEAT_INDICES = {
+  "1.10a": 70,
+  "1.10b": 30,
+  "1.11a": 66,
+  "1.11b": 40,
+  "1.12": 61,
+  "1.20": 79,
+  "1.21": 86,
+  "1.22": 88,
+  "1.23": 83,
+  "1.24": 26,
+  "1.25": 74,
+  "2.10": 9,
+  "2.11a": 53,
+  "2.11b": 26,
+  "2.12": 83,
+  "2.13": 92,
+  "2.14": 61,
+  "2.20": 74,
+  "2.21": 105,
+  "2.22": 201,
+  "3.10": 0,
+  "3.11": 0,
+  "3.12": 5,
+  "3.13": 5,
+  "3.14": 26,
+  "3.15": 35,
+  "3.2": 39,
+  "3.30": 18,
+  "3.31": 53,
+  "3.40": 66,
+  "3.41": 86,
+  "3.50": 13,
+  "3.51": 35,
+  "3.52": 83,
+  "3.53": 70,
+  "3.54": 105,
+  "03.10": 9,
+  "03.11": 5,
+  "03.2": 131,
+  "03.3": 96,
+  "03.40": 96,
+  "03.41": 158,
+  "03.51": 175,
+  "03.52": 53,
+  "03.6": 18,
+  "B03.1": 158,
+  "G03.10": 18,
+  "G03.11": 70,
+  "G03.21": 83,
+  "G03.22": 22,
+  "G03.3": 96,
+  "4.1": 79,
+  "4.2": 61,
+  "5.01a": 5,
+  "5.01b": 61,
+  "5.01c": 53,
+  "5.02a": 74,
+  "5.02b": 88,
+  "5.3": 127,
+  "5.4": 114,
+  "5.5": 158,
+  "6.1/1": 79,
+  "6.1/2": 92,
+  "6.1/3": 83,
+  "6.2": 66,
+  "6.3": 109,
+  "6.4": 127,
+  "6.5": 88,
+  "6.6": 86,
+  "6.7": 74,
+  "6.8": 123,
+  "6.9": 158,
+  "6.10a": 130,
+  "6.10b": 96,
+  "6.11": 61,
+  "6.12": 85,
+  "6.13": 144,
+  "6.14": 70,
+  "6.15": 140,
+  "6.16": 158,
+  "6.17": 114,
+  "7.1": 31,
+  "7.2": 61,
+  "7.31": 66,
+  "7.32": 88,
+  "7.33": 92,
+  "7.41": 57,
+  "7.42": 53,
+  "07.1": 4,
+  "07.2": 0,
+  "8.1": 70,
+  "8.02a": 57,
+  "8.02b": 31,
+  "8.3": 61,
+  "8.4": 84,
+  "8.5": 105,
+  "8.6": 105,
+  "8.7": 101,
+  "8.8": 74,
+  "8.9": 109,
+  "8.10": 94,
+  "8.11": 92,
+  "8.12": 66,
+  "8.13": 101,
+  "8.14": 96,
+  "8.15": 42,
+  "8.16": 71,
+  "9.1": 61,
+  "9.2": 74,
+  "9.3": 88,
+  "9.41": 88,
+  "9.42": 35,
+  "9.5": 114,
+  "9.6": 101,
+  "9.7": 44,
+  "9.8": 31,
+  "9.9": 83,
+  "09.1": 66,
+  "09.2": 26,
+  "09.3": 74,
+  "09.4": 57,
+  "09.5": 61,
+  "S09.10": 18,
+  "S09.11": 39,
+  "S09.20": 44,
+  "S09.21": 61,
+  "S09.22": 66,
+  "10.1": 219,
+  "10.2": 166,
+  "10.3": 140,
+  "10.4": 118,
+  "10.5": 236,
+  "10.6a": 206,
+  "10.6b": 131,
+  "10.7": 131,
+  "10.8a": 105,
+  "10.8b": 184,
+  "10.9": 149,
+  "10.10": 44,
+  "10.11": 210,
+  "10.12": 193,
+  "10.13": 109,
+  "10.14": 88,
+  "10.15": 131,
+  "10.16": 206,
+  "D10.1": 144,
+  "D10.2": 88,
+  "D10.3": 92,
+  "G10.1": 74,
+  "G10.2": 142,
+  "G10.3": 105,
+  "G10.4": 118,
+  "G10.5": 88,
+  "G10.6a": 140,
+  "G10.6b": 114,
+  "G10.7": 96,
+  "G10.8": 70,
+  "G10.9": 114,
+  "G10.10": 92,
+  "S10.10": 105,
+  "S10.11": 79,
+  "S10.12": 140,
+  "S10.13": 193,
+  "S10.20": 88,
+  "S10.21": 118,
+  "11.1": 114,
+  "11.2": 166,
+  "11.3": 149,
+  "11.4": 214,
+  "11.5": 228,
+  "11.6": 263,
+  "11.7": 193,
+  "11.8": 201,
+  "11.9": 201,
+  "11.10": 114,
+  "12.10": 109,
+  "12.11": 162,
+  "12.12": 149,
+  "12.13": 158,
+  "12.20": 118,
+  "12.21": 153,
+  "12.22": 151,
+  "13.1": 79,
+  "13.2": 175,
+  "13.31": 123,
+  "13.32": 149,
+  "13.4": 166,
+  "13.5": 72
+};
 
 function validarBotonBuscar() {
   const padronValido = padronInput.value.trim() !== "";
@@ -205,43 +621,10 @@ async function obtenerArea2(numero_padron, codigo_depto) {
     outFields: "*",
   });
 
-  /*
-  const url =
-    "http://gis.catastro.gub.uy/arcgis/rest/services/v2022/Mapa_Base_DNCv_11_2022Prod/MapServer/14/query?f=json" +
-    "&where=" +
-    encodeURIComponent(
-      `NUMDEPTO = ${codigo_depto} AND NUMPAD = ${numero_padron}`,
-    ) +
-    "&returnGeometry=false" +
-    "&spatialRel=esriSpatialRelIntersects" +
-    "&outFields=*";
-    */
-
   //Llamas al proxy en TU dominio HTTPS, no a Catastro
   const url = `proxy_catastro.php?${params.toString()}`;
 
   try {
-    /*
-    const response = await fetch(url, {
-      method: "GET",
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error HTTP: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    // Validar que existan features
-    if (!data.features || data.features.length === 0) {
-      //showAlert("Área no encontrada en Catastro.");
-      return null;
-    }
-
-    return data.features[0].attributes;
-
-    */
-
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
@@ -322,7 +705,7 @@ function buscarPadron(numero_padron, codigo_depto) {
   currentAttributesCatastro = null;
   // Uso
   obtenerCoordenadas(numero_padron, codigo_depto).then((rings) => {
-    let padronPoligono = null;
+    let padronPoligono = [];
     let suelosPoligono = null;
 
     if (rings) {
@@ -347,10 +730,11 @@ function buscarPadron(numero_padron, codigo_depto) {
             fillColor: "#10b981",
             fillOpacity: 0.0,
           }).addTo(map);
+
+          padronPoligono.push(currentPolygonLayer.toGeoJSON());
         }
 
         map.fitBounds(currentPolygonLayer.getBounds(), { padding: [50, 50] });
-        padronPoligono = currentPolygonLayer.toGeoJSON();
 
         obtenerArea(numero_padron, codigo_depto).then((area) => {
           currentAttributes = area;
@@ -403,11 +787,27 @@ function buscarPadron(numero_padron, codigo_depto) {
           const features_suelos = anillos_suelos;
 
           try {
+            // 2. Definir dos polígonos (formato GeoJSON: [longitud, latitud])
+            const poly_padron = [];
+            for (var p = 0; p < padronPoligono.length; p++) {
+              const poly1 = turf.polygon([
+                padronPoligono[p].geometry.coordinates[0],
+              ]);
+
+              poly_padron.push(poly1);
+            }
+
+            const area_padron = turf.area(turf.featureCollection(poly_padron));
             const features_suelos_len = features_suelos.length;
+            // Acumulador de áreas por grupo SC
+            const areaByGroup = {};
+            // Convertir áreas a porcentajes
+            const percentages = {};
 
             for (var i = 0; i < features_suelos_len; i++) {
               const suelos = features_suelos[i].geometry.rings;
               const suelos_len = suelos.length;
+              const grupo_suelo = features_suelos[i].attributes.SC;
 
               for (var j = 0; j < suelos_len; j++) {
                 currentPolygonLatLngs = suelos[j].map((coord) => {
@@ -416,36 +816,71 @@ function buscarPadron(numero_padron, codigo_depto) {
                 });
 
                 currentPolygonLayer = L.polygon(currentPolygonLatLngs, {
-                  color: "#00F", // borde
-                  fillColor: "#00F", // relleno
-                  fillOpacity: 0.1,
-                  weight: 2,
+                  color: "#fff", // borde
+                  fillColor: "#fff", // relleno
+                  fillOpacity: 0.09,
+                  weight: 0.5,
                   dashArray: "4, 4", // borde discontinuo
                 }).addTo(map);
+
+                //const sc_suelo = `Grupo: <b>${grupo_suelo}</b>`;
+                //currentPolygonLayer.bindTooltip(sc_suelo);
+
+                suelosPoligono = currentPolygonLayer.toGeoJSON();
+
+                const poly2 = turf.polygon([
+                  suelosPoligono.geometry.coordinates[0],
+                ]);
+
+                let intersection = null;
+
+                for (var p2 = 0; p2 < poly_padron.length; p2++) {
+                  // 3. Calcular la intersección
+                  intersection = turf.intersect(
+                    turf.featureCollection([poly_padron[p2], poly2]),
+                  );
+
+                  if (intersection) {
+                    const poligono_suelo = L.geoJSON(intersection, {
+                      style: {
+                        color: coneatColors[grupo_suelo], // borde
+                        fillColor: coneatColors[grupo_suelo], // relleno
+                        weight: 2,
+                        fillOpacity: 0.8,
+                      },
+                    }).addTo(map);
+
+                    poligono_suelo.bindTooltip(grupo_suelo, {
+                      permanent: false,
+                      direction: "center",
+                      className:
+                        "bg-transparent border-0 text-slate-900 font-bold text-[10px]",
+                    });
+
+                    const intersectionArea = turf.area(intersection);
+                    areaByGroup[grupo_suelo] =
+                      (areaByGroup[grupo_suelo] || 0) + intersectionArea;
+
+                    for (const [sc, area] of Object.entries(areaByGroup)) {
+                      percentages[sc] = (area / area_padron) * 100;
+                    }
+                  }
+                }
               }
             }
 
-            suelosPoligono = currentPolygonLayer.toGeoJSON();
+            // Ordenar de mayor a menor porcentaje
+            const detalles_suelos_ordenado = Object.entries(percentages)
+              .sort((a, b) => b[1] - a[1])
+              .map(([sc, pct]) => ({
+                grupo: sc,
+                indice: CONEAT_INDICES[sc],
+                porcentaje: Number(pct.toFixed(2)),
+              }));
 
-            // 2. Definir dos polígonos (formato GeoJSON: [longitud, latitud])
-            const poly1 = turf.polygon([
-              padronPoligono.geometry.coordinates[0],
-            ]);
+            renderTablaSuelos(detalles_suelos_ordenado);
 
-            const poly2 = turf.polygon([
-              suelosPoligono.geometry.coordinates[0],
-            ]);
-
-            // 3. Calcular la intersección
-            const intersection = turf.intersect(
-              turf.featureCollection([poly1, poly2]),
-            );
-
-            L.geoJSON(intersection, {
-              style: { color: "white", weight: 3, fillOpacity: 0.5 },
-            }).addTo(map);
-
-            const nuevopoligono = intersection;
+            console.log(detalles_suelos_ordenado);
           } catch (errorSuelos) {
             console.log("Error al obtener suelos: ", errorSuelos);
           }
@@ -482,6 +917,20 @@ function continuarFlujo(numero_padron, codigo_depto) {
         }
 
         ocultarSpinnerPDF();
+
+        const toggle = document.getElementById("toggleSuelos");
+        const knob = document.getElementById("toggleSuelosKnob");
+        toggle.addEventListener("click", () => {
+          const isOn = toggle.getAttribute("aria-checked") === "true";
+          toggle.setAttribute("aria-checked", String(!isOn));
+          toggle.classList.toggle("bg-emerald-500", !isOn);
+          toggle.classList.toggle("bg-slate-700", isOn);
+          knob.classList.toggle("translate-x-[18px]", !isOn);
+          knob.classList.toggle("translate-x-0.5", isOn);
+
+          document.getElementById("tblSuelos").classList.toggle("hidden");
+          // aquí podés mostrar/ocultar la tabla o disparar el cálculo de suelos
+        });
       });
     }, 3000);
   });
@@ -731,7 +1180,7 @@ function actualizarCardConDistancias() {
                             <path class="opacity-75" fill="currentColor"
                                 d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                         </svg>
-                        <span id="btnPDFTexto">Generando PDF...</span>
+                        <span tid="btnPDFTexto">Generando PDF...</span>
                     </button>
                     <a id="btnPDF" target="_blank" rel="noopener noreferrer" style="width:170px;"
                         class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow flex items-center gap-1.5 no-underline hidden">
@@ -748,6 +1197,34 @@ function actualizarCardConDistancias() {
                           Generar PDF
                       </button>
                     </p>
+
+                    <!-- NUEVO: label + toggle en la misma línea -->
+                    <div class="flex items-center gap-2 pt-1">
+                        <span class="text-xs text-slate-300 font-medium">Ver suelos</span>
+                        <button id="toggleSuelos" type="button" role="switch" aria-checked="true"
+                                class="relative inline-flex h-5 w-9 items-center rounded-full bg-emerald-500 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            <span id="toggleSuelosKnob"
+                                  class="inline-block h-4 w-4 transform translate-x-[18px] rounded-full bg-slate-300 transition-transform duration-200"></span>
+                        </button>
+                    </div>
+
+                    <!-- NUEVA: tabla vacía Grupo / Índice / Porcentaje -->
+                    <div id="tblSuelos" class="pt-2">
+                      <div id="tablaSuelosScroll" class="max-h-[120px] overflow-y-auto rounded-lg border border-slate-700">
+                        <table id="tablaSuelos" class="w-full text-xs text-slate-300 border border-slate-700 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-800 text-slate-200 sticky top-0 z-10">
+                                <tr>
+                                    <th class="px-2 py-1.5 text-left font-semibold border-b border-slate-700">Grupo</th>
+                                    <th class="px-2 py-1.5 text-right font-semibold border-b border-slate-700">Índice</th>
+                                    <th class="px-2 py-1.5 text-right font-semibold border-b border-slate-700">Porcentaje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaSuelosBody" class="divide-y divide-slate-700">
+                                <!-- Filas generadas dinámicamente -->
+                            </tbody>
+                        </table>
+                      </div>
+                    </div>
                     <hr class="border-slate-700 my-1">
                     <p class="text-amber-300"><strong>Distancia (Ubicación por defecto):</strong> ${distanciaFallback.toLocaleString()} metros</p>
                     ${gpsHtml}
@@ -1180,6 +1657,7 @@ function undoLastPoint() {
   btnClose.classList.toggle("hidden", !(isDrawing && points.length >= 3));
 
   renderGeometry();
+  finalPolygon.bindTooltip(summaryHTML);
 }
 
 // 8. Reset Helper
@@ -1318,107 +1796,18 @@ async function obtenerSuelos(anillos) {
   return anillos_suelos;
 }
 
-/**
- * Computes the intersection of two convex polygons using Sutherland-Hodgman clipping.
- * Each polygon is an array of [lng, lat] pairs.
- *
- * @param {Array<[number, number]>} subjectPolygon
- * @param {Array<[number, number]>} clipPolygon
- * @returns {Array<[number, number]>} Intersecting polygon ring (closed), or [] if disjoint
- */
-function intersectConvexPolygons(subjectPolygon, clipPolygon) {
-  const stripClosingPoint = (ring) => {
-    if (!Array.isArray(ring) || ring.length === 0) return [];
-    const [firstLng, firstLat] = ring[0];
-    const [lastLng, lastLat] = ring[ring.length - 1];
-    return firstLng === lastLng && firstLat === lastLat
-      ? ring.slice(0, -1)
-      : ring.slice();
-  };
-
-  const ensureWinding = (ring, clockwise = false) => {
-    const pts = stripClosingPoint(ring);
-    if (pts.length < 3) return [];
-    let signedArea2 = 0;
-    for (let i = 0; i < pts.length; i++) {
-      const [x1, y1] = pts[i];
-      const [x2, y2] = pts[(i + 1) % pts.length];
-      signedArea2 += x1 * y2 - x2 * y1;
-    }
-    const isClockwise = signedArea2 < 0;
-    return isClockwise === clockwise ? pts : pts.reverse();
-  };
-
-  // Sutherland-Hodgman expects counter-clockwise winding so interior is to the left of each edge
-  const clipRing = ensureWinding(clipPolygon, false);
-  let outputList = ensureWinding(subjectPolygon, false);
-
-  if (clipRing.length < 3 || outputList.length < 3) {
-    return [];
-  }
-
-  const isInside = (p, edgeStart, edgeEnd) => {
-    return (
-      (edgeEnd[0] - edgeStart[0]) * (p[1] - edgeStart[1]) -
-        (edgeEnd[1] - edgeStart[1]) * (p[0] - edgeStart[0]) >=
-      0
-    );
-  };
-
-  const computeIntersection = (s, e, edgeStart, edgeEnd) => {
-    const [x1, y1] = s;
-    const [x2, y2] = e;
-    const [x3, y3] = edgeStart;
-    const [x4, y4] = edgeEnd;
-
-    const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-    if (Math.abs(denom) < 1e-15) {
-      return [x2, y2];
-    }
-
-    const cross1 = x1 * y2 - y1 * x2;
-    const cross2 = x3 * y4 - y3 * x4;
-
-    const px = (cross1 * (x3 - x4) - (x1 - x2) * cross2) / denom;
-    const py = (cross1 * (y3 - y4) - (y1 - y2) * cross2) / denom;
-    return [px, py];
-  };
-
-  for (let i = 0; i < clipRing.length; i++) {
-    const edgeStart = clipRing[i];
-    const edgeEnd = clipRing[(i + 1) % clipRing.length];
-    const inputList = outputList;
-    outputList = [];
-
-    if (inputList.length === 0) break;
-
-    let s = inputList[inputList.length - 1];
-    for (const e of inputList) {
-      if (isInside(e, edgeStart, edgeEnd)) {
-        if (!isInside(s, edgeStart, edgeEnd)) {
-          outputList.push(computeIntersection(s, e, edgeStart, edgeEnd));
-        }
-        outputList.push(e);
-      } else if (isInside(s, edgeStart, edgeEnd)) {
-        outputList.push(computeIntersection(s, e, edgeStart, edgeEnd));
-      }
-      s = e;
-    }
-  }
-
-  // Deduplicate near-identical consecutive points and close the polygon ring
-  const cleaned = [];
-  for (const pt of outputList) {
-    const prev = cleaned[cleaned.length - 1];
-    if (!prev || Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) > 1e-12) {
-      cleaned.push(pt);
-    }
-  }
-
-  if (cleaned.length < 3) {
-    return [];
-  }
-
-  cleaned.push([...cleaned[0]]);
-  return cleaned;
+function renderTablaSuelos(rows) {
+  // rows = [{ grupo: '5.02b', indice: 83, porcentaje: 42.93 }, ...]
+  const tbody = document.getElementById("tablaSuelosBody");
+  tbody.innerHTML = rows
+    .map(
+      (r) => `
+    <tr>
+      <td class="px-2 py-1.5 text-left">${r.grupo}</td>
+      <td class="px-2 py-1.5 text-right">${r.indice ?? "-"}</td>
+      <td class="px-2 py-1.5 text-right">${r.porcentaje.toFixed(2)}%</td>
+    </tr>
+  `,
+    )
+    .join("");
 }
