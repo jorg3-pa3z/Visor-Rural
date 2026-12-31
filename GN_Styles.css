@@ -48,3 +48,8 @@ body { font-family: 'Inter', sans-serif; }
 .controls button:disabled:hover {
   background: #b9c7ad;            /* no cambia al pasar el mouse */
 }
+
+#tablaSuelosScroll::-webkit-scrollbar { width: 6px; }
+#tablaSuelosScroll::-webkit-scrollbar-track { background: transparent; }
+#tablaSuelosScroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+#tablaSuelosScroll::-webkit-scrollbar-thumb:hover { background: #475569; }
