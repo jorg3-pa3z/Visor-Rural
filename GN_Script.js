@@ -934,6 +934,7 @@ const btnClear = document.getElementById("btn-clear");
 btnStart.addEventListener("click", () => {
   resetDrawing();
   isDrawing = true;
+  btnStart.textContent = "Dibujando...";
   map.getContainer().style.cursor = "crosshair";
   //resultDiv.innerHTML = "Click on the map to place points.";
 });
@@ -1130,6 +1131,7 @@ function finishPolygon() {
   isClosed = true;
   map.getContainer().style.cursor = "";
   btnStart.disabled = false;
+  btnStart.textContent = "Trazar área";
   btnClose.classList.add("hidden");
 
   if (tempLine) {
@@ -1164,6 +1166,8 @@ function undoLastPoint() {
 
   // Clean up preview line & tooltip if no points remain
   if (points.length === 0) {
+    btnStart.disabled = false;
+    isDrawing = false;
     if (tempLine) {
       map.removeLayer(tempLine);
       tempLine = null;
