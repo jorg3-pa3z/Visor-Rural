@@ -49,6 +49,22 @@ body { font-family: 'Inter', sans-serif; }
   background: #b9c7ad;            /* no cambia al pasar el mouse */
 }
 
+/* Custom Draggable Vertex Styles */
+    .vertex-icon {
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border: 3px solid #2563eb;
+      border-radius: 50%;
+      box-sizing: border-box;
+      cursor: grab;
+    }
+    .vertex-icon:active { cursor: grabbing; }
+    .vertex-icon.first-point {
+      width: 15px;
+      height: 15px;
+      border-color: #16a34a;
+    }
 #tablaSuelosScroll::-webkit-scrollbar { width: 6px; }
 #tablaSuelosScroll::-webkit-scrollbar-track { background: transparent; }
 #tablaSuelosScroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
